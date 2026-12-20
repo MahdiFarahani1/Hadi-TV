@@ -15,6 +15,8 @@ class LiveChannel extends Equatable {
 
   final String currentProgram;
   final String upcomingProgram;
+  final String languageCode;
+  final String languageName;
 
   const LiveChannel({
     required this.id,
@@ -23,7 +25,14 @@ class LiveChannel extends Equatable {
     required this.streamUrls,
     this.currentProgram = '',
     this.upcomingProgram = '',
+    this.languageCode = '',
+    this.languageName = '',
   });
+
+  // The regional feeds and the channel directory use separate ID spaces.
+  String get selectionKey => '$languageCode:$id';
+
+  String get label => languageName.isNotEmpty ? languageName : languageCode;
 
   /// Whether this channel is currently broadcasting.
   bool get isLive => streamUrls.isNotEmpty;
@@ -46,5 +55,7 @@ class LiveChannel extends Equatable {
     streamUrls,
     currentProgram,
     upcomingProgram,
+    languageCode,
+    languageName,
   ];
 }

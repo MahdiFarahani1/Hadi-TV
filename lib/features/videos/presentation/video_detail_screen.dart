@@ -26,20 +26,36 @@ import 'widgets/video_player_widget.dart';
 class VideoDetailScreen extends StatelessWidget {
   final bool showPlayer;
 
-  final Video video;
+  final Video? video;
+  final int? id;
 
   const VideoDetailScreen({
     super.key,
-    required this.video,
+    required Video this.video,
     this.showPlayer = true,
-  });
+  }) : id = null;
+
+  const VideoDetailScreen.byId({
+    super.key,
+    required int this.id,
+    this.showPlayer = true,
+  }) : video = null;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          VideoDetailCubit(getVideosUseCase: getIt<GetVideosUseCase>())
-            ..loadVideo(video),
+      create: (_) {
+        final cubit = VideoDetailCubit(
+          getVideosUseCase: getIt<GetVideosUseCase>(),
+        );
+        final initial = video;
+        if (initial != null) {
+          cubit.loadVideo(initial);
+        } else {
+          cubit.loadVideoById(id!);
+        }
+        return cubit;
+      },
       child: Scaffold(body: VideoDetailView(showPlayer: showPlayer)),
     );
   }
@@ -61,7 +77,7 @@ class VideoDetailView extends StatelessWidget {
           return Scaffold(
             body: Center(
               child: Text(
-                state.message,
+                context.tr(state.message),
                 style: GoogleFonts.plusJakartaSans(color: context.textPrimary),
               ),
             ),

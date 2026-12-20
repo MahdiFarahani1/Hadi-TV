@@ -26,25 +26,41 @@ import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import 'widgets/article_detail_skeleton.dart';
 
 class ArticleDetailScreen extends StatelessWidget {
-  final Article article;
+  final Article? article;
+  final int? id;
 
-  const ArticleDetailScreen({super.key, required this.article});
+  const ArticleDetailScreen({super.key, required Article this.article})
+    : id = null;
+  const ArticleDetailScreen.byId({super.key, required int this.id})
+    : article = null;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ArticleDetailCubit(
-        getArticlesUseCase: getIt<GetArticlesUseCase>(),
-        getArticleContentUseCase: getIt<GetArticleContentUseCase>(),
-      )..loadArticle(article),
-      child: Scaffold(body: ArticleDetailView(article: article)),
+      create: (_) {
+        final cubit = ArticleDetailCubit(
+          getArticlesUseCase: getIt<GetArticlesUseCase>(),
+          getArticleContentUseCase: getIt<GetArticleContentUseCase>(),
+        );
+        final initial = article;
+        if (initial != null) {
+          cubit.loadArticle(initial);
+        } else {
+          cubit.loadArticleById(id!);
+        }
+        return cubit;
+      },
+      child: Scaffold(
+        body: ArticleDetailView(article: article, id: id),
+      ),
     );
   }
 }
 
 class ArticleDetailView extends StatelessWidget {
-  final Article article;
-  const ArticleDetailView({super.key, required this.article});
+  final Article? article;
+  final int? id;
+  const ArticleDetailView({super.key, this.article, this.id});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +72,13 @@ class ArticleDetailView extends StatelessWidget {
           return CustomErrorWidget(
             message: state.message,
             onRetry: () {
-              BlocProvider.of<ArticleDetailCubit>(context).loadArticle(article);
+              final cubit = context.read<ArticleDetailCubit>();
+              final initial = article;
+              if (initial != null) {
+                cubit.loadArticle(initial);
+              } else if (id != null) {
+                cubit.loadArticleById(id!);
+              }
             },
           );
         } else if (state is ArticleDetailLoaded) {

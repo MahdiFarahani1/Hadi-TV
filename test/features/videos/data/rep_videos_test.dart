@@ -7,6 +7,7 @@ import 'package:haditv/features/videos/data/models/video/video_model.dart';
 import 'package:haditv/features/videos/data/models/video_category/video_category_model.dart';
 import 'package:haditv/features/videos/data/repositories/video_repository_impl.dart';
 import 'package:haditv/features/videos/domain/entities/video.dart';
+import 'package:haditv/features/videos/domain/repositories/video_catalog.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockVideoDatasource extends Mock implements VideoRemoteDataSource {}
@@ -20,6 +21,46 @@ void main() {
     videoRepositoryImpl = VideoRepositoryImpl(mockVideoDatasource);
   });
   group('get Videos', () {
+    test(
+      'catalog search can find a match beyond the first response page',
+      () async {
+        VideoModel model(int id, String title) => VideoModel(
+          id: id,
+          categoryId: 20,
+          title: title,
+          dateTime: 0,
+          speakerId: 1,
+          showCounter: 0,
+          videoUrl: 'video.mp4',
+          photoUrl: 'photo.jpg',
+          speakerName: 'Ali',
+          speaker: const SpeakerModel(
+            id: 1,
+            name: 'Ali',
+            photoUrl: 'photo.jpg',
+          ),
+        );
+        when(
+          () => mockVideoDatasource.getVideos(
+            start: any(named: 'start'),
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer(
+          (invocation) async => switch (invocation.namedArguments[#start]) {
+            0 => [model(1, 'Other title'), model(2, 'Another title')],
+            2 => [model(3, 'Search match')],
+            _ => [],
+          },
+        );
+
+        final result = await videoRepositoryImpl.findInCatalog(
+          (video) => video.title.contains('Search'),
+        );
+
+        expect(result.getOrElse(() => []).map((video) => video.id), [3]);
+      },
+    );
+
     test(
       'should return Right list of Videos when data source suceeds and search query is provided',
       () async {

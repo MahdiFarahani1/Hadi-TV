@@ -1,3 +1,5 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/painting.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:haditv/core/service/storage/hive_initializer.dart';
 
@@ -37,6 +39,8 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
 
   @override
   Future<void> clearCache() async {
-    await _settingsBox.clear();
+    await CachedNetworkImageProvider.defaultCacheManager.emptyCache();
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
   }
 }

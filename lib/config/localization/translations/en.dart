@@ -41,10 +41,15 @@ const Map<String, String> enTranslations = {
   'trending_now': 'Trending Now',
   'recommended_for_you': 'Recommended for You',
   'latest_articles': 'Latest Articles',
+  'latest_videos': 'Latest videos',
   'see_all': 'See All',
   'no_content_found': 'No content found',
   'no_content_subtitle': 'There is currently no content available.',
   'retry': 'Retry',
+  'live_playback_error': 'Unable to start the live stream.',
+  'live_play': 'Play',
+  'live_pause': 'Pause',
+  'live_fullscreen': 'Fullscreen',
 
   // Videos Screen & Card
   'all_videos': 'All Videos',
@@ -106,8 +111,7 @@ const Map<String, String> enTranslations = {
   'no_results_found': 'No results found',
   'no_results_sub': 'Try searching with different keywords.',
   'search_hadi_tv': 'Search Hadi TV',
-  'search_hadi_tv_sub':
-      'Enter keywords, video titles, or speaker names above.',
+  'search_hadi_tv_sub': 'Enter keywords, video titles, or speaker names above.',
   'clear_search': 'Clear Search',
 
   // Bookmarks Screen
@@ -117,16 +121,14 @@ const Map<String, String> enTranslations = {
   'saved_articles': 'Saved Articles',
   'all': 'All',
   'clear_bookmarks': 'Clear Bookmarks',
-  'clear_bookmarks_confirm':
-      'Are you sure you want to clear all bookmarks?',
+  'clear_bookmarks_confirm': 'Are you sure you want to clear all bookmarks?',
   'cancel': 'Cancel',
   'confirm': 'Confirm',
   'ok': 'OK',
   'got_it': 'Got it',
   'processing': 'Processing...',
   'no_bookmarks_title': 'No saved items found',
-  'no_bookmarks_subtitle':
-      'Videos and articles you bookmark will appear here.',
+  'no_bookmarks_subtitle': 'Videos and articles you bookmark will appear here.',
   'browse_content': 'Browse Content',
 
   // Settings Screen & Common Dialogs

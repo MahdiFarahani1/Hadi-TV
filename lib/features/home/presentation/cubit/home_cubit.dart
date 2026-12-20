@@ -10,19 +10,10 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> loadHomeData() async {
     emit(const HomeLoading());
     final result = await getHomeContentUseCase();
+    if (isClosed) return;
     result.fold(
       (failure) => emit(HomeError(failure.message)),
-      (content) => emit(
-        HomeLoaded(
-          featuredVideos: content.featuredVideos,
-          featuredArticles: content.featuredArticles,
-          latestVideos: content.latestVideos,
-          latestArticles: content.latestArticles,
-          trending: content.trending,
-          recommended: content.recommended,
-          liveChannels: content.liveChannels,
-        ),
-      ),
+      (content) => emit(HomeLoaded(content)),
     );
   }
 }

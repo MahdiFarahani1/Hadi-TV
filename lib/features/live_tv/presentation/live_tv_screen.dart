@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -12,6 +12,8 @@ import 'package:haditv/core/widgets/header.dart';
 import 'package:haditv/features/live_tv/domain/entities/live_channel.dart';
 import 'package:haditv/features/live_tv/domain/usecases/get_live_channels_usecase.dart';
 import 'package:haditv/features/live_tv/presentation/widgets/live_tv_skeleton.dart';
+import 'package:haditv/features/live_tv/presentation/widgets/android_live_player.dart';
+import 'package:haditv/features/live_tv/presentation/widgets/live_channel_artwork.dart';
 import 'package:haditv/features/videos/presentation/widgets/video_player_widget.dart';
 import 'package:haditv/core/utils/extension.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
@@ -29,9 +31,11 @@ class LiveTvScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
     return BlocProvider(
+      key: ValueKey((language, initialChannel?.selectionKey)),
       create: (_) =>
-          LiveTvCubit(getIt<GetLiveChannelsUseCase>())
+          LiveTvCubit(getIt<GetLiveChannelsUseCase>(), languageCode: language)
             ..loadChannels(initialChannel: initialChannel),
       child: const Scaffold(body: LiveTvView()),
     );
@@ -81,100 +85,61 @@ class _LiveTvContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.theme.brightness == Brightness.dark;
     final selected = state.selectedChannel;
     final liveChannels = state.channels.where((c) => c.isLive).toList();
 
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Video Player ────────────────────────────────────────────
-              if (selected.isLive)
-                VideoPlayerWidget(
-                  key: ValueKey(state.activeStreamUrl),
-                  videoUrl: state.activeStreamUrl,
-                )
-              else
-                _OfflinePlayerPlaceholder(channelName: selected.channelName),
-
-              const SizedBox(height: 16),
-
-              // ── Currently Live Channels Banner ─────────────────────────
-              if (liveChannels.isNotEmpty) ...[
-                _LiveChannelsBanner(
-                  liveChannels: liveChannels,
-                  selectedChannel: selected,
-                  isDark: isDark,
-                  onSelectChannel: (ch) => _onChannelTap(context, ch),
-                ),
-                const SizedBox(height: 20),
-              ],
-
-              // ── Section Title ───────────────────────────────────────────
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.tv_rounded,
-                      color: AppTheme.primaryColor,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      context.tr('all_tv_channels'),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: context.textPrimary,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${state.channels.length} ${context.tr('available')}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        color: context.textSecondary,
-                      ),
-                    ),
-                  ],
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 100),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (selected.isLive)
+              _buildPlayer(context)
+            else
+              _OfflinePlayerPlaceholder(channelName: selected.channelName),
+            if (selected.streamUrls.length > 1)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: () => _showUrlPickerSheet(context, state),
+                  icon: const Icon(Icons.settings_input_antenna),
+                  label: Text(context.tr('switch_server')),
                 ),
               ),
-
-              const SizedBox(height: 10),
-            ],
-          ),
+            const SizedBox(height: 12),
+            if (liveChannels.isNotEmpty)
+              _LiveChannelsBanner(
+                liveChannels: liveChannels,
+                selectedChannel: selected,
+                onSelectChannel: (channel) => _onChannelTap(context, channel),
+              ),
+          ],
         ),
+      ),
+    );
+  }
 
-        // ── Channels list ───────────────────────────────────────────
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              final ch = state.channels[index];
-              final isSelected = ch.id == selected.id;
-              return _ChannelListTile(
-                    channel: ch,
-                    isSelected: isSelected,
-                    isDark: isDark,
-                    onTap: ch.isLive ? () => _onChannelTap(context, ch) : null,
-                  )
-                  .animate(delay: (index * 30).ms)
-                  .fadeIn(duration: 250.ms)
-                  .slideX(
-                    begin: 0.05,
-                    end: 0,
-                    duration: 250.ms,
-                    curve: Curves.easeOutCubic,
-                  );
-            }, childCount: state.channels.length),
-          ),
-        ),
-      ],
+  Widget _buildPlayer(BuildContext context) {
+    final VoidCallback? fallback =
+        state.selectedUrlIndex + 1 < state.selectedChannel.streamUrls.length
+        ? () {
+            final cubit = context.read<LiveTvCubit>();
+            if (identical(cubit.state, state)) {
+              cubit.selectUrl(state.selectedUrlIndex + 1);
+            }
+          }
+        : null;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return AndroidLivePlayer(
+        url: state.activeStreamUrl,
+        onPlaybackError: fallback,
+      );
+    }
+    return VideoPlayerWidget(
+      videoUrl: state.activeStreamUrl,
+      isLive: true,
+      onPlaybackError: fallback,
     );
   }
 
@@ -183,24 +148,13 @@ class _LiveTvContent extends StatelessWidget {
     final cubit = context.read<LiveTvCubit>();
     final current = state;
 
-    if (ch.id == current.selectedChannel.id) {
+    if (ch.selectionKey == current.selectedChannel.selectionKey) {
       // Same channel – show URL picker
       if (ch.streamUrls.length > 1) {
         _showUrlPickerSheet(context, current);
       }
     } else {
       cubit.selectChannel(ch);
-      // Auto-show picker if there are multiple URLs
-      if (ch.streamUrls.length > 1) {
-        Future.delayed(const Duration(milliseconds: 150), () {
-          if (context.mounted) {
-            final newState = context.read<LiveTvCubit>().state;
-            if (newState is LiveTvLoaded) {
-              _showUrlPickerSheet(context, newState);
-            }
-          }
-        });
-      }
     }
   }
 
@@ -549,224 +503,6 @@ class _UrlOptionTileState extends State<_UrlOptionTile> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Channel list tile
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _ChannelListTile extends StatefulWidget {
-  final LiveChannel channel;
-  final bool isSelected;
-  final bool isDark;
-  final VoidCallback? onTap;
-
-  const _ChannelListTile({
-    required this.channel,
-    required this.isSelected,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  State<_ChannelListTile> createState() => _ChannelListTileState();
-}
-
-class _ChannelListTileState extends State<_ChannelListTile> {
-  @override
-  Widget build(BuildContext context) {
-    final isOffline = !widget.channel.isLive;
-
-    final bgColor = widget.isSelected
-        ? AppTheme.primaryColor.withOpacity(0.08)
-        : (widget.isDark ? AppTheme.darkCard : AppTheme.lightCard);
-
-    final borderColor = widget.isSelected
-        ? AppTheme.primaryColor.withOpacity(0.35)
-        : (widget.isDark ? AppTheme.darkBorder : AppTheme.lightBorder);
-
-    // Offline tiles are desaturated
-    final contentOpacity = isOffline ? 0.45 : 1.0;
-
-    return ZoomTapAnimation(
-      onTap: isOffline ? null : widget.onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: borderColor, width: 1.5),
-        ),
-        child: Opacity(
-          opacity: contentOpacity,
-          child: Row(
-            children: [
-              // Logo
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: ColorFiltered(
-                  colorFilter: isOffline
-                      ? const ColorFilter.matrix([
-                          0.2126,
-                          0.7152,
-                          0.0722,
-                          0,
-                          0,
-                          0.2126,
-                          0.7152,
-                          0.0722,
-                          0,
-                          0,
-                          0.2126,
-                          0.7152,
-                          0.0722,
-                          0,
-                          0,
-                          0,
-                          0,
-                          0,
-                          1,
-                          0,
-                        ])
-                      : const ColorFilter.mode(
-                          Colors.transparent,
-                          BlendMode.multiply,
-                        ),
-                  child: CachedNetworkImage(
-                    imageUrl: widget.channel.logoUrl,
-                    width: 46,
-                    height: 46,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => Container(
-                      width: 46,
-                      height: 46,
-                      color: widget.isDark
-                          ? AppTheme.darkSurface
-                          : AppTheme.lightSurface,
-                      child: Icon(
-                        isOffline
-                            ? Icons.tv_off_rounded
-                            : Icons.live_tv_rounded,
-                        color: isOffline
-                            ? AppTheme.textMuted
-                            : AppTheme.primaryColor,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-
-              // Info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.channel.channelName,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: widget.isSelected
-                            ? AppTheme.primaryColor
-                            : context.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    if (isOffline)
-                      Text(
-                        context.tr('off_air_status'),
-                        maxLines: 1,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: context.textSecondary,
-                        ),
-                      )
-                    else ...[
-                      Text(
-                        widget.channel.currentProgram.isEmpty
-                            ? context.tr('now_playing')
-                            : '${context.tr('now')}: ${widget.channel.currentProgram}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: context.textSecondary,
-                        ),
-                      ),
-                      if (widget.channel.upcomingProgram.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          '${context.tr('next_program')}: ${widget.channel.upcomingProgram}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 10,
-                            color: context.textSecondary.withOpacity(0.6),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 10),
-
-              // Trailing
-              if (isOffline)
-                Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    color: (widget.isDark
-                        ? AppTheme.darkSurface
-                        : AppTheme.lightSurface),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.power_off_rounded,
-                    size: 15,
-                    color: context.textSecondary.withOpacity(0.5),
-                  ),
-                )
-              else
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: widget.isSelected
-                      ? Container(
-                          key: const ValueKey('playing'),
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryColor.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.volume_up_rounded,
-                            color: AppTheme.primaryColor,
-                            size: 16,
-                          ),
-                        )
-                      : Icon(
-                          key: const ValueKey('idle'),
-                          Icons.chevron_right_rounded,
-                          color: context.textSecondary,
-                          size: 20,
-                        ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Small reusable widgets
-// ─────────────────────────────────────────────────────────────────────────────
-
 class _LiveBadge extends StatefulWidget {
   @override
   State<_LiveBadge> createState() => _LiveBadgeState();
@@ -830,97 +566,55 @@ class _LiveBadgeState extends State<_LiveBadge>
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _LiveChannelsBanner extends StatelessWidget {
-  final List<LiveChannel> liveChannels;
-  final LiveChannel selectedChannel;
-  final bool isDark;
-  final ValueChanged<LiveChannel> onSelectChannel;
-
   const _LiveChannelsBanner({
     required this.liveChannels,
     required this.selectedChannel,
-    required this.isDark,
     required this.onSelectChannel,
   });
+
+  final List<LiveChannel> liveChannels;
+  final LiveChannel selectedChannel;
+  final ValueChanged<LiveChannel> onSelectChannel;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section title header
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              // Glowing Live Indicator Badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.liveRedColor,
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.liveRedColor.withValues(alpha: 0.4),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      context.tr('live_now'),
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ],
-                ),
+              const Icon(
+                Icons.sensors_rounded,
+                size: 18,
+                color: AppTheme.accentBlueLight,
               ),
-              const SizedBox(width: 10),
-              Text(
-                context.tr('live_broadcasting'),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: context.textPrimary,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.tr('live_broadcasting'),
+                  style: context.theme.textTheme.titleSmall,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-
-        // Horizontal List of Live Cards
+        const SizedBox(height: 8),
         SizedBox(
-          height: 114,
-          child: ListView.builder(
+          height: 72,
+          child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: liveChannels.length,
-            itemBuilder: (context, index) {
-              final ch = liveChannels[index];
-              final isSelected = ch.id == selectedChannel.id;
-
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, index) {
+              final channel = liveChannels[index];
               return _LiveChannelCard(
-                channel: ch,
-                isSelected: isSelected,
-                isDark: isDark,
-                onTap: () => onSelectChannel(ch),
+                channel: channel,
+                isSelected:
+                    channel.selectionKey == selectedChannel.selectionKey,
+                onTap: () => onSelectChannel(channel),
               );
             },
           ),
@@ -931,150 +625,83 @@ class _LiveChannelsBanner extends StatelessWidget {
 }
 
 class _LiveChannelCard extends StatelessWidget {
-  final LiveChannel channel;
-  final bool isSelected;
-  final bool isDark;
-  final VoidCallback onTap;
-
   const _LiveChannelCard({
     required this.channel,
     required this.isSelected,
-    required this.isDark,
     required this.onTap,
   });
 
+  final LiveChannel channel;
+  final bool isSelected;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
-    final cardBg = isSelected
-        ? AppTheme.primaryColor.withValues(alpha: 0.12)
-        : (isDark ? AppTheme.darkCard : AppTheme.lightCard);
+    final dark = context.theme.brightness == Brightness.dark;
+    final blue = dark ? AppTheme.accentBlueGlow : AppTheme.accentBlueDark;
+    const radius = BorderRadius.all(Radius.circular(16));
 
-    final borderColor = isSelected
-        ? AppTheme.primaryColor
-        : (isDark ? AppTheme.darkBorder : AppTheme.lightBorder);
-
-    return ZoomTapAnimation(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: 175,
-        margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: borderColor, width: isSelected ? 1.8 : 1.0),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.25),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+    return SizedBox(
+      width: 148,
+      child: Semantics(
+        selected: isSelected,
+        button: true,
+        child: Material(
+          color: isSelected
+              ? Color.alphaBlend(blue.withValues(alpha: 0.12), context.cardBg)
+              : context.cardBg,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: isSelected
+                  ? blue.withValues(alpha: 0.65)
+                  : blue.withValues(alpha: 0.18),
+            ),
+          ),
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  LiveChannelArtwork(
+                    logoUrl: channel.logoUrl,
+                    size: 36,
+                    radius: 10,
+                    selected: isSelected,
                   ),
-                ]
-              : null,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // Top Row: Logo & Live Status Badge
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: CachedNetworkImage(
-                    imageUrl: channel.logoUrl,
-                    width: 36,
-                    height: 36,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => Container(
-                      width: 36,
-                      height: 36,
-                      color: isDark
-                          ? AppTheme.darkSurface
-                          : AppTheme.lightSurface,
-                      child: const Icon(
-                        Icons.live_tv_rounded,
-                        color: AppTheme.primaryColor,
-                        size: 18,
-                      ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          channel.channelName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.theme.textTheme.labelLarge?.copyWith(
+                            color: isSelected ? blue : context.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (channel.label.isNotEmpty)
+                          Text(
+                            channel.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.theme.textTheme.labelSmall?.copyWith(
+                              color: context.textSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.liveRedColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: AppTheme.liveRedColor.withValues(alpha: 0.4),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: const BoxDecoration(
-                          color: AppTheme.liveRedColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        context.tr('live_badge'),
-                        style: GoogleFonts.cairo(
-                          color: AppTheme.liveRedColor,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-
-            // Bottom: Title & Program Info
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  channel.channelName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.cairo(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: isSelected
-                        ? AppTheme.primaryColor
-                        : context.textPrimary,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  channel.currentProgram.isNotEmpty
-                      ? channel.currentProgram
-                      : context.tr('live_broadcasting_now'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.cairo(
-                    fontSize: 10.5,
-                    color: context.textSecondary,
-                    height: 1.2,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

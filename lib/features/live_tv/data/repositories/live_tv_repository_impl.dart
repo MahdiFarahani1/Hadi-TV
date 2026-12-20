@@ -9,11 +9,34 @@ class LiveTvRepositoryImpl implements LiveTvRepository {
 
   LiveTvRepositoryImpl(this.remoteDataSource);
 
+  List<LiveChannel>? _cached;
+  final Stopwatch _cacheAge = Stopwatch();
+  Future<Either<Failure, List<LiveChannel>>>? _pending;
+
   @override
-  Future<Either<Failure, List<LiveChannel>>> getLiveChannels() async {
+  Future<Either<Failure, List<LiveChannel>>> getLiveChannels() {
+    final cached = _cached;
+    if (cached != null && _cacheAge.elapsed < const Duration(seconds: 30)) {
+      return Future.value(Right(cached));
+    }
+    return _pending ??= _fetch().whenComplete(() => _pending = null);
+  }
+
+  Future<Either<Failure, List<LiveChannel>>> _fetch() async {
     try {
       final models = await remoteDataSource.getLiveChannels();
-      return Right(models.map((m) => m.toEntity()).toList());
+      final channels = List<LiveChannel>.unmodifiable(
+        models
+            .map((model) => model.toEntity())
+            .where((channel) => channel.isLive),
+      );
+      if (channels.isNotEmpty) {
+        _cached = channels;
+        _cacheAge
+          ..reset()
+          ..start();
+      }
+      return Right(channels);
     } on Failure catch (f) {
       return Left(f);
     } catch (e) {
@@ -21,4 +44,3 @@ class LiveTvRepositoryImpl implements LiveTvRepository {
     }
   }
 }
-

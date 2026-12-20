@@ -15,11 +15,17 @@ class SettingsCubit extends Cubit<SettingsState> {
     required this.settingsRepository,
   }) : super(const SettingsInitial());
 
+  String get languageCode => settingsRepository.getLanguageCode();
+  String get themeMode => settingsRepository.getThemeMode();
+
   Future<void> loadSettings() async {
     emit(const SettingsLoading());
 
-    final settingsResult = await getSettingsUseCase();
-    final langResult = await getLanguagesUseCase();
+    final (settingsResult, langResult) = await (
+      getSettingsUseCase(),
+      getLanguagesUseCase(),
+    ).wait;
+    if (isClosed) return;
 
     // Both calls must succeed
     settingsResult.fold((failure) => emit(SettingsError(failure.message)), (
@@ -33,22 +39,11 @@ class SettingsCubit extends Cubit<SettingsState> {
           return;
         }
 
-        final savedCode = settingsRepository.getLanguageCode();
-        final themeMode = settingsRepository.getThemeMode();
-
-        // Validate saved code exists in server list; fall back to server default
-        final validCode =
-            languages.any(
-              (l) => l.abbr.toUpperCase() == savedCode.toUpperCase(),
-            )
-            ? savedCode
-            : settings.lang;
-
         emit(
           SettingsLoaded(
             settings: settings,
             languages: languages,
-            selectedLanguageCode: validCode,
+            selectedLanguageCode: languageCode,
             themeMode: themeMode,
           ),
         );
@@ -61,35 +56,25 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> changeLanguage(String abbr) async {
     if (state is! SettingsLoaded) return;
 
-    final current = state as SettingsLoaded;
-
     await settingsRepository.saveLanguageCode(abbr);
+    if (isClosed || languageCode != abbr || state is! SettingsLoaded) return;
+    emit((state as SettingsLoaded).copyWith(selectedLanguageCode: abbr));
 
     final settingsResult = await getSettingsUseCase();
-
+    if (isClosed || languageCode != abbr || state is! SettingsLoaded) return;
     settingsResult.fold(
-      (failure) {
-        emit(SettingsError(failure.message));
-      },
-      (settings) {
-        emit(current.copyWith(selectedLanguageCode: abbr, settings: settings));
-      },
+      (_) {},
+      (settings) =>
+          emit((state as SettingsLoaded).copyWith(settings: settings)),
     );
   }
 
   Future<void> changeTheme(String mode) async {
-    if (state is SettingsLoaded) {
-      final current = state as SettingsLoaded;
-      await settingsRepository.saveThemeMode(mode);
-      emit(current.copyWith(themeMode: mode));
-    }
+    if (state is! SettingsLoaded) return;
+    await settingsRepository.saveThemeMode(mode);
+    if (isClosed || themeMode != mode || state is! SettingsLoaded) return;
+    emit((state as SettingsLoaded).copyWith(themeMode: mode));
   }
 
-  Future<void> clearAllCache() async {
-    if (state is SettingsLoaded) {
-      emit(const SettingsLoading());
-      await settingsRepository.clearCache();
-      await loadSettings();
-    }
-  }
+  Future<void> clearAllCache() => settingsRepository.clearCache();
 }

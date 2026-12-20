@@ -41,6 +41,7 @@ const Map<String, String> faTranslations = {
   'trending_now': 'پربازدیدترین‌ها',
   'recommended_for_you': 'پیشنهادی برای شما',
   'latest_articles': 'آخرین مقالات',
+  'latest_videos': 'آخرین ویدئوها',
   'see_all': 'مشاهده همه',
   'no_content_found': 'محتوایی پیدا نشد',
   'no_content_subtitle': 'در حال حاضر هیچ محتوایی برای نمایش وجود ندارد.',
@@ -77,6 +78,10 @@ const Map<String, String> faTranslations = {
   'available': 'در دسترس',
   'off_air_subtitle': 'این شبکه در حال حاضر پخش ندارد',
   'switch_server': 'تغییر سرور پخش',
+  'live_playback_error': 'پخش زنده برقرار نشد.',
+  'live_play': 'پخش',
+  'live_pause': 'مکث',
+  'live_fullscreen': 'تمام‌صفحه',
   'server': 'سرور',
   'select_server_quality': 'انتخاب کیفیت / سرور پخش',
   'off_air_status': 'خاموش – پخش ندارد',
@@ -144,7 +149,8 @@ const Map<String, String> faTranslations = {
   'app_details': 'مشخصات برنامه',
   // Errors & Exceptions
   'error_occurred': 'مشکلی پیش آمده است!',
-  'network_error_msg': 'لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.',
+  'network_error_msg':
+      'لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.',
   'timeout_error_msg': 'زمان اتصال به پایان رسید، لطفاً دوباره تلاش کنید.',
   'unexpected_error_msg': 'خطای غیرمنتظره‌ای رخ داد.',
   'server_error_msg': 'خطا در سرور، لطفاً بعداً تلاش کنید.',
