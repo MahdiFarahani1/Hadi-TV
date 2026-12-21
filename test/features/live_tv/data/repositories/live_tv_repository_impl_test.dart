@@ -28,64 +28,65 @@ void main() {
         currentProgram: 'Program A',
         upcomingProgram: 'Program B',
       ),
-      LiveChannelModel(
-        id: 2,
-        channelName: 'Hadi TV 2',
-      ),
+      LiveChannelModel(id: 2, channelName: 'Hadi TV 2'),
     ];
 
-    test('should return Right with List<LiveChannel> when data source succeeds', () async {
-      when(() => mockDataSource.getLiveChannels()).thenAnswer((_) async => testModels);
+    test('returns only channels with a playable URL', () async {
+      when(
+        () => mockDataSource.getLiveChannels(),
+      ).thenAnswer((_) async => testModels);
 
       final result = await repository.getLiveChannels();
 
       expect(result.isRight(), isTrue);
-      result.fold(
-        (failure) => fail('Expected Right, got Left($failure)'),
-        (channels) {
-          expect(channels, isA<List<LiveChannel>>());
-          expect(channels.length, 2);
-          expect(channels[0].id, 1);
-          expect(channels[0].channelName, 'Hadi TV 1');
-          expect(channels[0].streamUrls, ['https://stream1.example.com']);
-          expect(channels[1].id, 2);
-          expect(channels[1].streamUrls, isEmpty);
-        },
-      );
+      result.fold((failure) => fail('Expected Right, got Left($failure)'), (
+        channels,
+      ) {
+        expect(channels, isA<List<LiveChannel>>());
+        expect(channels.length, 1);
+        expect(channels[0].id, 1);
+        expect(channels[0].channelName, 'Hadi TV 1');
+        expect(channels[0].streamUrls, ['https://stream1.example.com']);
+      });
       verify(() => mockDataSource.getLiveChannels()).called(1);
     });
 
-    test('should return Left with Failure when data source throws a Failure', () async {
-      const expectedFailure = ServerFailure(message: 'Server error', statusCode: 500);
-      when(() => mockDataSource.getLiveChannels()).thenThrow(expectedFailure);
+    test(
+      'should return Left with Failure when data source throws a Failure',
+      () async {
+        const expectedFailure = ServerFailure(
+          message: 'Server error',
+          statusCode: 500,
+        );
+        when(() => mockDataSource.getLiveChannels()).thenThrow(expectedFailure);
 
-      final result = await repository.getLiveChannels();
+        final result = await repository.getLiveChannels();
 
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (failure) {
+        expect(result.isLeft(), isTrue);
+        result.fold((failure) {
           expect(failure, isA<ServerFailure>());
           expect(failure.message, 'Server error');
-        },
-        (_) => fail('Expected Left, got Right'),
-      );
-      verify(() => mockDataSource.getLiveChannels()).called(1);
-    });
+        }, (_) => fail('Expected Left, got Right'));
+        verify(() => mockDataSource.getLiveChannels()).called(1);
+      },
+    );
 
-    test('should return Left with UnexpectedFailure when data source throws generic exception', () async {
-      when(() => mockDataSource.getLiveChannels()).thenThrow(Exception('Unknown DB crash'));
+    test(
+      'should return Left with UnexpectedFailure when data source throws generic exception',
+      () async {
+        when(
+          () => mockDataSource.getLiveChannels(),
+        ).thenThrow(Exception('Unknown DB crash'));
 
-      final result = await repository.getLiveChannels();
+        final result = await repository.getLiveChannels();
 
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (failure) {
+        expect(result.isLeft(), isTrue);
+        result.fold((failure) {
           expect(failure, isA<UnexpectedFailure>());
           expect(failure.message, contains('Unknown DB crash'));
-        },
-        (_) => fail('Expected Left, got Right'),
-      );
-      verify(() => mockDataSource.getLiveChannels()).called(1);
-    });
+        }, (_) => fail('Expected Left, got Right'));
+        verify(() => mockDataSource.getLiveChannels()).called(1);
+      },
+    );
   });
 }

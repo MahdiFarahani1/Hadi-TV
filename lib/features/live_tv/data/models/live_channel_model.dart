@@ -5,7 +5,7 @@ part 'live_channel_model.freezed.dart';
 part 'live_channel_model.g.dart';
 
 @freezed
-class LiveChannelModel with _$LiveChannelModel {
+abstract class LiveChannelModel with _$LiveChannelModel {
   const LiveChannelModel._();
 
   const factory LiveChannelModel({
@@ -18,6 +18,8 @@ class LiveChannelModel with _$LiveChannelModel {
     @Default('') String logoUrl,
     @Default('') String currentProgram,
     @Default('') String upcomingProgram,
+    @JsonKey(name: 'lang') @Default('') String languageCode,
+    @Default('') String languageName,
   }) = _LiveChannelModel;
 
   factory LiveChannelModel.fromJson(Map<String, dynamic> json) =>
@@ -29,7 +31,7 @@ class LiveChannelModel with _$LiveChannelModel {
     liveUrl2,
     liveUrl3,
     liveUrl4,
-  ].where((url) => url.isNotEmpty).toList();
+  ].map((url) => url.trim()).where((url) => url.isNotEmpty).toSet().toList();
 
   LiveChannel toEntity() => LiveChannel(
     id: id,
@@ -38,5 +40,7 @@ class LiveChannelModel with _$LiveChannelModel {
     streamUrls: streamUrls,
     currentProgram: currentProgram,
     upcomingProgram: upcomingProgram,
+    languageCode: languageCode.trim().toUpperCase(),
+    languageName: languageName,
   );
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:haditv/config/routes/app_router.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:haditv/config/localization/app_localizations_delegate.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/config/version/app_version.dart';
@@ -53,12 +52,11 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
-          ThemeMode mode = ThemeMode.light;
-          String langCode = 'fa';
-          if (state is SettingsLoaded) {
-            mode = state.themeMode == 'dark' ? ThemeMode.dark : ThemeMode.light;
-            langCode = state.selectedLanguageCode.toLowerCase();
-          }
+          final preferences = context.read<SettingsCubit>();
+          final mode = preferences.themeMode == 'dark'
+              ? ThemeMode.dark
+              : ThemeMode.light;
+          final langCode = preferences.languageCode.toLowerCase();
 
           return MaterialApp.router(
             title: 'Hadi TV',
@@ -88,12 +86,7 @@ class MyApp extends StatelessWidget {
               Locale('ff'),
               Locale('ma'),
             ],
-            localizationsDelegates: const [
-              AppLocalizationsDelegate(),
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
+            localizationsDelegates: haditvLocalizationsDelegates,
             routerConfig: appRouter,
           );
         },

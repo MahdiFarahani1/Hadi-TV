@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:haditv/core/network/api_endpoints.dart';
 import 'package:haditv/features/settings/data/datasources/settings_local_data_source.dart';
 
 /// Interceptor that dynamically attaches the user's active language code (`lang`)
@@ -11,7 +12,9 @@ class LanguageInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final langCode = settingsLocalDataSource.getLanguageCode();
-    options.queryParameters['lang'] = langCode;
+    if (options.path != ApiEndpoints.live) {
+      options.queryParameters['lang'] = langCode;
+    }
     handler.next(options);
   }
 }

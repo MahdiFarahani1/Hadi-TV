@@ -6,9 +6,8 @@ part of 'live_channel_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$LiveChannelModelImpl _$$LiveChannelModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$LiveChannelModelImpl(
+_LiveChannelModel _$LiveChannelModelFromJson(Map<String, dynamic> json) =>
+    _LiveChannelModel(
       id: (json['id'] as num).toInt(),
       channelName: json['title'] as String,
       liveUrl1: json['live_url1'] as String? ?? '',
@@ -18,10 +17,11 @@ _$LiveChannelModelImpl _$$LiveChannelModelImplFromJson(
       logoUrl: json['logoUrl'] as String? ?? '',
       currentProgram: json['currentProgram'] as String? ?? '',
       upcomingProgram: json['upcomingProgram'] as String? ?? '',
+      languageCode: json['lang'] as String? ?? '',
+      languageName: json['languageName'] as String? ?? '',
     );
 
-Map<String, dynamic> _$$LiveChannelModelImplToJson(
-        _$LiveChannelModelImpl instance) =>
+Map<String, dynamic> _$LiveChannelModelToJson(_LiveChannelModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.channelName,
@@ -32,4 +32,6 @@ Map<String, dynamic> _$$LiveChannelModelImplToJson(
       'logoUrl': instance.logoUrl,
       'currentProgram': instance.currentProgram,
       'upcomingProgram': instance.upcomingProgram,
+      'lang': instance.languageCode,
+      'languageName': instance.languageName,
     };

@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +15,10 @@ import 'package:haditv/core/widgets/empty_widget.dart';
 import 'package:haditv/core/widgets/skeleton.dart';
 import 'package:haditv/core/widgets/video_card.dart';
 import 'package:haditv/core/utils/extension.dart';
+import 'package:haditv/features/live_tv/domain/usecases/get_live_channels_usecase.dart';
+import 'package:haditv/features/live_tv/presentation/cubit/live_tv_cubit.dart';
+import 'package:haditv/features/live_tv/presentation/cubit/live_tv_state.dart';
+import 'package:haditv/features/live_tv/presentation/widgets/live_channel_artwork.dart';
 import 'cubit/home_cubit.dart';
 import 'cubit/home_state.dart';
 
@@ -24,10 +27,18 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          HomeCubit(getHomeContentUseCase: getIt<GetHomeContentUseCase>())
-            ..loadHomeData(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              HomeCubit(getHomeContentUseCase: getIt<GetHomeContentUseCase>())
+                ..loadHomeData(),
+        ),
+        BlocProvider(
+          create: (_) =>
+              LiveTvCubit(getIt<GetLiveChannelsUseCase>())..loadChannels(),
+        ),
+      ],
       child: const Scaffold(body: HomeView()),
     );
   }
@@ -45,7 +56,10 @@ class HomeView extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         return RefreshIndicator(
-          onRefresh: () => context.read<HomeCubit>().loadHomeData(),
+          onRefresh: () => Future.wait([
+            context.read<HomeCubit>().loadHomeData(),
+            context.read<LiveTvCubit>().loadChannels(),
+          ]),
           color: AppTheme.primaryColor,
           backgroundColor: context.cardBg,
           displacement: 60,
@@ -55,6 +69,44 @@ class HomeView extends StatelessWidget {
             ),
             slivers: [
               const MainHeader(pageName: 'Home'),
+              BlocBuilder<LiveTvCubit, LiveTvState>(
+                builder: (context, live) => SliverToBoxAdapter(
+                  child: switch (live) {
+                    LiveTvLoaded(:final channels) => _buildLiveChannelsSection(
+                      context,
+                      channels,
+                    ),
+                    LiveTvLoading() => SizedBox(
+                      height: 132,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        itemCount: 5,
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
+                        itemBuilder: (_, _) => const SizedBox(
+                          width: 96,
+                          child: Center(
+                            child: Skeleton(
+                              width: 58,
+                              height: 58,
+                              borderRadius: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    LiveTvError() => TextButton.icon(
+                      onPressed: () =>
+                          context.read<LiveTvCubit>().loadChannels(),
+                      icon: const Icon(Icons.refresh),
+                      label: Text(
+                        '${context.tr('live_channels')} · ${context.tr('retry')}',
+                      ),
+                    ),
+                    _ => const SizedBox.shrink(),
+                  },
+                ),
+              ),
               if (state is HomeLoading)
                 const SliverToBoxAdapter(child: HomeSkeletonBody())
               else if (state is HomeError)
@@ -76,22 +128,11 @@ class HomeView extends StatelessWidget {
   // ─── Loaded State ──────────────────────────────────────────────────────────
 
   Widget _buildLoadedBody(BuildContext context, HomeLoaded state) {
-    final hasLive = state.liveChannels.any((c) => c.isLive);
-    final hasFeaturedVideos = state.featuredVideos.isNotEmpty;
-    final hasFeaturedArticles = state.featuredArticles.isNotEmpty;
-    final hasTrending = state.trending.isNotEmpty;
-    final hasRecommended = state.recommended.isNotEmpty;
-    final hasLatestArticles = state.latestArticles.isNotEmpty;
+    final content = state.content;
+    final hasLatestVideos = content.latestVideos.isNotEmpty;
+    final hasLatestArticles = content.latestArticles.isNotEmpty;
 
-    final hasAnyContent =
-        hasLive ||
-        hasFeaturedVideos ||
-        hasFeaturedArticles ||
-        hasTrending ||
-        hasRecommended ||
-        hasLatestArticles;
-
-    if (!hasAnyContent) {
+    if (!hasLatestVideos && !hasLatestArticles) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: AppEmptyWidget(
@@ -108,45 +149,12 @@ class HomeView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Live Channels
-          if (hasLive) _buildLiveChannelsSection(context, state.liveChannels),
-
-          const SizedBox(height: 8),
-
-          // Featured Videos
-          if (hasFeaturedVideos)
+          if (hasLatestVideos)
             _buildSection(
               context,
-              title: context.tr('featured_videos'),
+              title: context.tr('latest_videos'),
               onSeeAll: () => context.go('/videos'),
-              child: _buildVideoRow(context, state.featuredVideos),
-            ),
-
-          // Featured Articles
-          if (hasFeaturedArticles)
-            _buildSection(
-              context,
-              title: context.tr('featured_articles'),
-              onSeeAll: () => context.go('/articles'),
-              child: _buildArticleRow(context, state.featuredArticles),
-            ),
-
-          // Trending
-          if (hasTrending)
-            _buildSection(
-              context,
-              title: context.tr('trending_now'),
-              onSeeAll: () => context.go('/videos'),
-              child: _buildVideoRow(context, state.trending),
-            ),
-
-          // Recommended
-          if (hasRecommended)
-            _buildSection(
-              context,
-              title: context.tr('recommended_for_you'),
-              onSeeAll: () => context.go('/videos'),
-              child: _buildVideoRow(context, state.recommended),
+              child: _buildVideoRow(context, content.latestVideos),
             ),
 
           // Latest Articles
@@ -155,7 +163,7 @@ class HomeView extends StatelessWidget {
               context,
               title: context.tr('latest_articles'),
               onSeeAll: () => context.go('/articles'),
-              child: _buildArticleRow(context, state.latestArticles),
+              child: _buildArticleRow(context, content.latestArticles),
             ),
 
           const SizedBox(height: 110),
@@ -170,8 +178,6 @@ class HomeView extends StatelessWidget {
     BuildContext context,
     List<LiveChannel> channels,
   ) {
-    final activeChannels = channels.where((c) => c.isLive).toList();
-    if (activeChannels.isEmpty) return const SizedBox();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -222,14 +228,14 @@ class HomeView extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 96,
+          height: 132 + (MediaQuery.textScalerOf(context).scale(14) - 14) * 3,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: activeChannels.length,
+            itemCount: channels.length,
             itemBuilder: (context, index) {
-              return _LiveChannelChip(channel: activeChannels[index]);
+              return _LiveChannelChip(channel: channels[index]);
             },
           ),
         ),
@@ -380,94 +386,91 @@ class _LiveChannelChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Builder(
-      builder: (ctx) => GestureDetector(
-        onTap: () => ctx.go('/live', extra: channel),
-        child: Container(
-          margin: const EdgeInsets.only(right: 16),
-          child: Column(
-            children: [
-              Stack(
+    const radius = BorderRadius.all(Radius.circular(16));
+    final dark = context.theme.brightness == Brightness.dark;
+    final blue = dark ? AppTheme.accentBlueGlow : AppTheme.accentBlueDark;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 10),
+      child: SizedBox(
+        width: 96,
+        child: Material(
+          color: context.cardBg,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: blue.withValues(alpha: 0.18)),
+          ),
+          child: InkWell(
+            borderRadius: radius,
+            onTap: () => context.go('/live', extra: channel),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Avatar
                   Container(
-                    width: 62,
-                    height: 62,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppTheme.primaryColor,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.primaryColor.withOpacity(0.25),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
+                      color: AppTheme.primaryColor,
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.circle,
+                          size: 5,
+                          color: AppTheme.accentBlueDark,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            context.tr('live_badge'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.textDark,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    child: ClipOval(
-                      child: CachedNetworkImage(
-                        imageUrl: channel.logoUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => const SkeletonCircle(size: 62),
-                        errorWidget: (_, __, ___) => Container(
-                          color: AppTheme.darkSurface,
-                          child: const Icon(
-                            Icons.live_tv_rounded,
-                            color: AppTheme.primaryColor,
-                            size: 24,
-                          ),
-                        ),
-                      ),
+                  ),
+                  const SizedBox(height: 5),
+                  LiveChannelArtwork(
+                    logoUrl: channel.logoUrl,
+                    size: 52,
+                    radius: 16,
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    channel.label.isNotEmpty
+                        ? channel.label
+                        : channel.channelName,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  // Live badge
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.liveRedColor,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: context.theme.scaffoldBackgroundColor,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(
-                        '● LIVE',
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontSize: 7,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
-                        ),
+                  if (channel.label.isNotEmpty)
+                    Text(
+                      channel.channelName,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.theme.textTheme.labelSmall?.copyWith(
+                        color: context.textSecondary,
                       ),
                     ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 6),
-              SizedBox(
-                width: 68,
-                child: Text(
-                  channel.channelName.split(' ').first,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w500,
-                    color: context.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -497,26 +500,6 @@ class HomeSkeletonBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-
-        // Live channels skeleton
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
-          child: Skeleton(width: 120, height: 14, borderRadius: 6),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 62,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: 5,
-            itemBuilder: (_, __) => Container(
-              margin: const EdgeInsets.only(right: 16),
-              child: const SkeletonCircle(size: 62),
-            ),
-          ),
-        ),
-        const SizedBox(height: 28),
 
         // Section 1
         _skeletonSection(context),

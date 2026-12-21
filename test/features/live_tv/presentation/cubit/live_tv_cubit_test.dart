@@ -35,11 +35,40 @@ void main() {
   });
 
   group('loadChannels', () {
+    test(
+      'starts the playable feed for the saved language before other languages',
+      () async {
+        const russian = LiveChannel(
+          id: 7,
+          channelName: 'Hadi TV3',
+          logoUrl: '',
+          streamUrls: ['https://example.com/ru.m3u8'],
+          languageCode: 'RU',
+        );
+        final channels = [liveChannel1, russian, offlineChannel2];
+        when(() => mockUseCase()).thenAnswer((_) async => Right(channels));
+        final localizedCubit = LiveTvCubit(mockUseCase, languageCode: 'ru');
+        addTearDown(localizedCubit.close);
+
+        await localizedCubit.loadChannels();
+
+        final state = localizedCubit.state as LiveTvLoaded;
+        expect(state.selectedChannel, russian);
+        expect(state.channels, channels);
+        localizedCubit.selectChannel(liveChannel1);
+        expect(
+          (localizedCubit.state as LiveTvLoaded).selectedChannel,
+          liveChannel1,
+        );
+      },
+    );
+
     blocTest<LiveTvCubit, LiveTvState>(
       'emits [LiveTvLoading, LiveTvLoaded] selecting first isLive channel by default',
       build: () {
         when(() => mockUseCase()).thenAnswer(
-          (_) async => const Right([offlineChannel2, liveChannel1, liveChannel3]),
+          (_) async =>
+              const Right([offlineChannel2, liveChannel1, liveChannel3]),
         );
         return cubit;
       },
@@ -48,7 +77,11 @@ void main() {
         isA<LiveTvLoading>(),
         isA<LiveTvLoaded>()
             .having((s) => s.channels.length, 'channels count', 3)
-            .having((s) => s.selectedChannel.id, 'selectedChannel.id', liveChannel1.id)
+            .having(
+              (s) => s.selectedChannel.id,
+              'selectedChannel.id',
+              liveChannel1.id,
+            )
             .having((s) => s.selectedUrlIndex, 'selectedUrlIndex', 0),
       ],
       verify: (_) => verify(() => mockUseCase()).called(1),
@@ -57,9 +90,9 @@ void main() {
     blocTest<LiveTvCubit, LiveTvState>(
       'emits [LiveTvLoading, LiveTvLoaded] falling back to first channel if none is live',
       build: () {
-        when(() => mockUseCase()).thenAnswer(
-          (_) async => const Right([offlineChannel2]),
-        );
+        when(
+          () => mockUseCase(),
+        ).thenAnswer((_) async => const Right([offlineChannel2]));
         return cubit;
       },
       act: (cubit) => cubit.loadChannels(),
@@ -67,7 +100,11 @@ void main() {
         isA<LiveTvLoading>(),
         isA<LiveTvLoaded>()
             .having((s) => s.channels.length, 'channels count', 1)
-            .having((s) => s.selectedChannel.id, 'selectedChannel.id', offlineChannel2.id),
+            .having(
+              (s) => s.selectedChannel.id,
+              'selectedChannel.id',
+              offlineChannel2.id,
+            ),
       ],
       verify: (_) => verify(() => mockUseCase()).called(1),
     );
@@ -75,16 +112,19 @@ void main() {
     blocTest<LiveTvCubit, LiveTvState>(
       'emits [LiveTvLoading, LiveTvLoaded] with initialChannel if provided',
       build: () {
-        when(() => mockUseCase()).thenAnswer(
-          (_) async => const Right([liveChannel1, liveChannel3]),
-        );
+        when(
+          () => mockUseCase(),
+        ).thenAnswer((_) async => const Right([liveChannel1, liveChannel3]));
         return cubit;
       },
       act: (cubit) => cubit.loadChannels(initialChannel: liveChannel3),
       expect: () => [
         isA<LiveTvLoading>(),
-        isA<LiveTvLoaded>()
-            .having((s) => s.selectedChannel.id, 'selectedChannel.id', liveChannel3.id),
+        isA<LiveTvLoaded>().having(
+          (s) => s.selectedChannel.id,
+          'selectedChannel.id',
+          liveChannel3.id,
+        ),
       ],
       verify: (_) => verify(() => mockUseCase()).called(1),
     );
@@ -92,7 +132,9 @@ void main() {
     blocTest<LiveTvCubit, LiveTvState>(
       'emits [LiveTvLoading, LiveTvError] when channels list is empty',
       build: () {
-        when(() => mockUseCase()).thenAnswer((_) async => const Right(<LiveChannel>[]));
+        when(
+          () => mockUseCase(),
+        ).thenAnswer((_) async => const Right(<LiveChannel>[]));
         return cubit;
       },
       act: (cubit) => cubit.loadChannels(),
@@ -111,7 +153,9 @@ void main() {
       'emits [LiveTvLoading, LiveTvError] when repository call fails',
       build: () {
         when(() => mockUseCase()).thenAnswer(
-          (_) async => const Left(ServerFailure(message: 'Connection failed', statusCode: 500)),
+          (_) async => const Left(
+            ServerFailure(message: 'Connection failed', statusCode: 500),
+          ),
         );
         return cubit;
       },
@@ -140,7 +184,11 @@ void main() {
       act: (cubit) => cubit.selectChannel(liveChannel3),
       expect: () => [
         isA<LiveTvLoaded>()
-            .having((s) => s.selectedChannel.id, 'selectedChannel.id', liveChannel3.id)
+            .having(
+              (s) => s.selectedChannel.id,
+              'selectedChannel.id',
+              liveChannel3.id,
+            )
             .having((s) => s.selectedUrlIndex, 'selectedUrlIndex', 0),
       ],
     );
@@ -164,7 +212,11 @@ void main() {
       ),
       act: (cubit) => cubit.selectUrl(1),
       expect: () => [
-        isA<LiveTvLoaded>().having((s) => s.selectedUrlIndex, 'selectedUrlIndex', 1),
+        isA<LiveTvLoaded>().having(
+          (s) => s.selectedUrlIndex,
+          'selectedUrlIndex',
+          1,
+        ),
       ],
     );
 

@@ -45,6 +45,10 @@ const Map<String, String> arTranslations = {
   'no_content_found': 'لم يتم العثور على محتوى',
   'no_content_subtitle': 'لا يوجد محتوى متاح حالياً.',
   'retry': 'إعادة المحاولة',
+  'live_playback_error': 'تعذّر بدء البث المباشر.',
+  'live_play': 'تشغيل',
+  'live_pause': 'إيقاف مؤقت',
+  'live_fullscreen': 'ملء الشاشة',
 
   // Videos Screen & Card
   'all_videos': 'جميع الفيديوهات',

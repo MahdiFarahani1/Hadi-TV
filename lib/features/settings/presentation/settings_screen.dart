@@ -12,7 +12,6 @@ import 'package:haditv/core/widgets/dialog_common.dart';
 import 'package:haditv/core/widgets/error_widget.dart';
 import 'package:haditv/core/widgets/header.dart';
 import 'package:haditv/core/widgets/skeleton.dart';
-import 'package:haditv/features/bookmark/presentation/cubit/bookmark_cubit.dart';
 import 'package:haditv/features/settings/domain/entities/language.dart';
 import 'package:haditv/core/widgets/snackbar_common.dart';
 import 'cubit/settings_cubit.dart';
@@ -240,9 +239,16 @@ class _SettingsView extends StatelessWidget {
       confirmText: context.tr('clear_cache_button'),
       cancelText: context.tr('cancel'),
       onConfirm: () async {
-        context.read<SettingsCubit>().clearAllCache();
-        context.read<BookmarkCubit>().clearAll();
+        final settings = context.read<SettingsCubit>();
         context.pop();
+        try {
+          await settings.clearAllCache();
+        } catch (_) {
+          if (context.mounted) {
+            context.showErrorSnackBar(context.tr('unexpected_error_msg'));
+          }
+          return;
+        }
 
         if (context.mounted) {
           context.showSuccessSnackBar(context.tr('clear_cache_success'));

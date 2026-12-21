@@ -152,7 +152,7 @@ class MainHeader extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Container(
-                              padding: const EdgeInsets.all(3),
+                              padding: const EdgeInsets.all(1),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [

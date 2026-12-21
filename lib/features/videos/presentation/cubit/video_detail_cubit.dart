@@ -9,6 +9,25 @@ class VideoDetailCubit extends Cubit<VideoDetailState> {
   VideoDetailCubit({required this.getVideosUseCase})
     : super(const VideoDetailInitial());
 
+  Future<void> loadVideoById(int id) async {
+    emit(const VideoDetailLoading());
+    final result = await getVideosUseCase.findById(
+      id,
+      shouldContinue: () => !isClosed,
+    );
+    if (isClosed) return;
+    await result.fold<Future<void>>(
+      (failure) async => emit(VideoDetailError(failure.message)),
+      (video) async {
+        if (video == null) {
+          emit(const VideoDetailError('no_videos_found'));
+        } else {
+          await loadVideo(video);
+        }
+      },
+    );
+  }
+
   Future<void> loadVideo(Video video) async {
     emit(const VideoDetailLoading());
     final result = await getVideosUseCase(
@@ -16,6 +35,7 @@ class VideoDetailCubit extends Cubit<VideoDetailState> {
       start: 0,
       limit: 6,
     );
+    if (isClosed) return;
 
     result.fold((failure) => emit(VideoDetailError(failure.message)), (
       results,

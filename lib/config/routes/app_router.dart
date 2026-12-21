@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:haditv/config/routes/app_route_name.dart';
 import 'package:haditv/core/widgets/splash.dart';
@@ -15,6 +16,7 @@ import 'package:haditv/features/live_tv/presentation/live_tv_screen.dart';
 import 'package:haditv/features/settings/presentation/settings_screen.dart';
 import 'package:haditv/features/search/presentation/search_screen.dart';
 import 'package:haditv/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:haditv/core/utils/extension.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -48,7 +50,8 @@ final GoRouter appRouter = GoRouter(
           path: AppRoutes.live,
           name: RouteNames.live,
           builder: (context, state) {
-            final initialChannel = state.extra as LiveChannel?;
+            final extra = state.extra;
+            final initialChannel = extra is LiveChannel ? extra : null;
             return LiveTvScreen(initialChannel: initialChannel);
           },
         ),
@@ -71,8 +74,13 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.videoDetail,
       name: RouteNames.videoDetail,
       builder: (context, state) {
-        final video = state.extra as Video;
-        return VideoDetailScreen(video: video);
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        final video = state.extra;
+        if (video is Video && video.id == id)
+          return VideoDetailScreen(video: video);
+        if (id == null || id < 1)
+          return const _InvalidDetailLink('no_videos_found');
+        return VideoDetailScreen.byId(key: ValueKey(id), id: id);
       },
     ),
 
@@ -80,8 +88,13 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.articleDetail,
       name: RouteNames.articleDetail,
       builder: (context, state) {
-        final article = state.extra as Article;
-        return ArticleDetailScreen(article: article);
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        final article = state.extra;
+        if (article is Article && article.id == id)
+          return ArticleDetailScreen(article: article);
+        if (id == null || id < 1)
+          return const _InvalidDetailLink('no_articles_found');
+        return ArticleDetailScreen.byId(key: ValueKey(id), id: id);
       },
     ),
 
@@ -98,3 +111,15 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
+
+class _InvalidDetailLink extends StatelessWidget {
+  const _InvalidDetailLink(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: Center(child: Text(context.tr(message))),
+  );
+}

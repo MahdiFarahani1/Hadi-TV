@@ -13,11 +13,14 @@ class ArticleDetailCubit extends Cubit<ArticleDetailState> {
     required this.getArticleContentUseCase,
   }) : super(const ArticleDetailInitial());
 
-  Future<void> loadArticle(Article article) async {
+  Future<void> loadArticle(Article article) => loadArticleById(article.id);
+
+  Future<void> loadArticleById(int id) async {
     emit(const ArticleDetailLoading());
 
-    final contentResult = await getArticleContentUseCase(article.id);
+    final contentResult = await getArticleContentUseCase(id);
     final relatedResult = await getArticlesUseCase();
+    if (isClosed) return;
 
     contentResult.fold((failure) => emit(ArticleDetailError(failure.message)), (
       fullContent,
@@ -25,7 +28,7 @@ class ArticleDetailCubit extends Cubit<ArticleDetailState> {
       relatedResult.fold(
         (failure) => emit(ArticleDetailError(failure.message)),
         (articles) {
-          final related = articles.where((a) => a.id != article.id).toList();
+          final related = articles.where((a) => a.id != id).toList();
           emit(
             ArticleDetailLoaded(article: fullContent, relatedArticles: related),
           );

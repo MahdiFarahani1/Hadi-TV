@@ -181,7 +181,6 @@ Future<void> configureDependencies() async {
       () => HomeRepositoryImpl(
         videoRepository: getIt<VideoRepository>(),
         articleRepository: getIt<ArticleRepository>(),
-        liveTvRepository: getIt<LiveTvRepository>(),
       ),
     );
   }

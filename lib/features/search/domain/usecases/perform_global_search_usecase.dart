@@ -7,7 +7,10 @@ class PerformGlobalSearchUseCase {
 
   PerformGlobalSearchUseCase(this.repository);
 
-  Future<Either<Failure, Map<String, dynamic>>> call(String query) {
-    return repository.performSearch(query);
+  Future<Either<Failure, SearchResults>> call(
+    String query, {
+    bool Function()? shouldContinue,
+  }) {
+    return repository.performSearch(query, shouldContinue: shouldContinue);
   }
 }
