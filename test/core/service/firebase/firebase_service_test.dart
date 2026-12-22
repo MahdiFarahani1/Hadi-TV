@@ -8,11 +8,12 @@ void main() {
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-
-    await FirebaseService.instance.initialize();
-
-    expect(tester.takeException(), isNull);
-    expect(Firebase.apps, isEmpty);
+    try {
+      await FirebaseService.instance.initialize();
+      expect(tester.takeException(), isNull);
+      expect(Firebase.apps, isEmpty);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }
