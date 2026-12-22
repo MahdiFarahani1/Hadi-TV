@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,14 +27,15 @@ void main() async {
   await AppVersion.instance.init();
   // Initialize Local database boxes
   await HiveInitializer.init();
-  // Initialize Firebase Service
-  await FirebaseService.instance.initialize();
   // Configure Dependency Injection Locator
   await configureDependencies();
 
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   runApp(const MyApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(FirebaseService.instance.initialize());
+  });
 }
 
 class MyApp extends StatelessWidget {
