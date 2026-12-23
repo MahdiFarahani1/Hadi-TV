@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/utils/extension.dart';
 import 'package:haditv/core/widgets/app_drawer.dart';
@@ -198,7 +197,8 @@ class _NavBarItem extends StatelessWidget {
             const SizedBox(height: 4),
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 200),
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
                 color: color,
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,

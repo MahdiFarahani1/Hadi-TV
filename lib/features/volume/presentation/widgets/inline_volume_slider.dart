@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/features/volume/presentation/cubit/volume_cubit.dart';
 import 'package:haditv/features/volume/presentation/cubit/volume_state.dart';
@@ -116,9 +115,9 @@ class ModernInlineVolumeSlider extends StatelessWidget {
                   child: Text(
                     '$percentage٪',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(
                       fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: isDark ? Colors.white70 : const Color(0xFF1E293B),
                     ),
                   ),

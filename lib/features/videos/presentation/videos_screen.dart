@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/di/injection.dart';
 import 'package:haditv/core/widgets/empty_widget.dart';
@@ -108,7 +107,7 @@ class _VideosViewState extends State<VideosView> {
                       const SizedBox(width: 6),
                       Text(
                         context.tr('categories'),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: context.textPrimary,
@@ -175,7 +174,7 @@ class _VideosViewState extends State<VideosView> {
                         const SizedBox(width: 6),
                         Text(
                           context.tr('speakers_scholars'),
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: context.textPrimary,
@@ -388,7 +387,7 @@ class _FilterChip extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 color: isSelected ? Colors.black : context.textPrimary,
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

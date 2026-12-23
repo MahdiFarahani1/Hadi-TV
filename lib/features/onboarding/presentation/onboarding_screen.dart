@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/di/injection.dart';
 import 'package:haditv/core/utils/extension.dart';
@@ -38,25 +37,25 @@ class _OnboardingViewState extends State<OnboardingView> {
   late final PageController _pageController;
 
   List<_OnboardingItem> _getSlides(BuildContext context) => [
-        _OnboardingItem(
-          badge: context.tr('onboarding_badge_1'),
-          title: context.tr('onboarding_title_1'),
-          subtitle: context.tr('onboarding_sub_1'),
-          image: Assets.images.ramadanKareemBro,
-        ),
-        _OnboardingItem(
-          badge: context.tr('onboarding_badge_2'),
-          title: context.tr('onboarding_title_2'),
-          subtitle: context.tr('onboarding_sub_2'),
-          image: Assets.images.videoFilesAmico,
-        ),
-        _OnboardingItem(
-          badge: context.tr('onboarding_badge_3'),
-          title: context.tr('onboarding_title_3'),
-          subtitle: context.tr('onboarding_sub_3'),
-          image: Assets.images.onlineArticleRafiki1,
-        ),
-      ];
+    _OnboardingItem(
+      badge: context.tr('onboarding_badge_1'),
+      title: context.tr('onboarding_title_1'),
+      subtitle: context.tr('onboarding_sub_1'),
+      image: Assets.images.ramadanKareemBro,
+    ),
+    _OnboardingItem(
+      badge: context.tr('onboarding_badge_2'),
+      title: context.tr('onboarding_title_2'),
+      subtitle: context.tr('onboarding_sub_2'),
+      image: Assets.images.videoFilesAmico,
+    ),
+    _OnboardingItem(
+      badge: context.tr('onboarding_badge_3'),
+      title: context.tr('onboarding_title_3'),
+      subtitle: context.tr('onboarding_sub_3'),
+      image: Assets.images.onlineArticleRafiki1,
+    ),
+  ];
 
   @override
   void initState() {
@@ -203,9 +202,9 @@ class _OnboardingViewState extends State<OnboardingView> {
                                 const SizedBox(width: 10),
                                 Text(
                                   'Hadi TV',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: TextStyle(
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: context.textPrimary,
                                     letterSpacing: -0.3,
                                   ),
@@ -239,7 +238,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                                   ),
                                   child: Text(
                                     context.tr('skip'),
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
                                       color: context.textSecondary,
@@ -322,9 +321,9 @@ class _OnboardingViewState extends State<OnboardingView> {
                                       isLastPage
                                           ? context.tr('get_started')
                                           : context.tr('next'),
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: const TextStyle(
                                         fontSize: 14,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         color: Colors.black,
                                         letterSpacing: -0.2,
                                       ),
@@ -419,9 +418,9 @@ class _OnboardingSlideWidget extends StatelessWidget {
             ),
             child: Text(
               item.badge,
-              style: GoogleFonts.plusJakartaSans(
+              style: const TextStyle(
                 fontSize: 10.5,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppTheme.primaryColor,
                 letterSpacing: 1.2,
               ),
@@ -434,9 +433,9 @@ class _OnboardingSlideWidget extends StatelessWidget {
           Text(
             item.title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(
               fontSize: 24,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: context.textPrimary,
               letterSpacing: -0.4,
               height: 1.2,
@@ -449,7 +448,7 @@ class _OnboardingSlideWidget extends StatelessWidget {
           Text(
             item.subtitle,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w400,
               color: context.textSecondary,

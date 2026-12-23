@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,12 @@ import 'package:haditv/features/volume/presentation/cubit/volume_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString(
+      'assets/fonts/ibm_plex_sans_arabic/OFL.txt',
+    );
+    yield LicenseEntryWithLineBreaks([AppTheme.fontFamily], license);
+  });
 
   // Initialize native media player engine
   MediaKit.ensureInitialized();

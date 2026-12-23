@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/version/app_version.dart';
 import 'package:haditv/core/utils/url_launcher.dart';
 import 'package:haditv/config/theme/app_theme.dart';
@@ -78,7 +77,7 @@ class _SettingsView extends StatelessWidget {
             ),
             child: Text(
               state.selectedLanguage.abbr.toUpperCase(),
-              style: GoogleFonts.plusJakartaSans(
+              style: const TextStyle(
                 color: AppTheme.primaryColor,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -112,7 +111,7 @@ class _SettingsView extends StatelessWidget {
                       ),
                       child: Text(
                         state.selectedLanguage.displayName,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: const TextStyle(
                           color: AppTheme.primaryColor,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -201,7 +200,7 @@ class _SettingsView extends StatelessWidget {
                   ),
                   child: Text(
                     'Hadi TV  ·  ${AppVersion.instance.fullVersion}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(
                       fontSize: 12,
                       color: context.textSecondary,
                       fontWeight: FontWeight.w500,
@@ -294,7 +293,7 @@ class _GroupLabel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: const TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           color: AppTheme.primaryColor,
@@ -351,7 +350,7 @@ class _SettingTile extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
             color: context.textPrimary,
@@ -361,10 +360,7 @@ class _SettingTile extends StatelessWidget {
           subtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 11.5,
-            color: context.textSecondary,
-          ),
+          style: TextStyle(fontSize: 11.5, color: context.textSecondary),
         ),
         trailing:
             trailing ??
@@ -423,7 +419,7 @@ class _SwitchTile extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
             color: context.textPrimary,
@@ -431,10 +427,7 @@ class _SwitchTile extends StatelessWidget {
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 11.5,
-            color: context.textSecondary,
-          ),
+          style: TextStyle(fontSize: 11.5, color: context.textSecondary),
         ),
         trailing: Switch(
           value: value,
@@ -526,16 +519,16 @@ class _LanguageBottomSheet extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         context.tr('select_language'),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: context.textPrimary,
                         ),
                       ),
                       const Spacer(),
                       Text(
                         '${state.languages.length}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(
                           fontSize: 12,
                           color: context.textSecondary,
                         ),
@@ -551,13 +544,10 @@ class _LanguageBottomSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: TextField(
                     onChanged: filter,
-                    style: GoogleFonts.plusJakartaSans(
-                      color: context.textPrimary,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: context.textPrimary, fontSize: 14),
                     decoration: InputDecoration(
                       hintText: context.tr('search_language'),
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: TextStyle(
                         color: context.textSecondary,
                         fontSize: 14,
                       ),
@@ -676,9 +666,9 @@ class _LanguageTile extends StatelessWidget {
               child: Center(
                 child: Text(
                   lang.abbr,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(
                     fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: isSelected
                         ? AppTheme.primaryColor
                         : context.textSecondary,
@@ -696,7 +686,7 @@ class _LanguageTile extends StatelessWidget {
                 children: [
                   Text(
                     lang.displayName,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(
                       color: isSelected
                           ? AppTheme.primaryColor
                           : context.textPrimary,
@@ -710,7 +700,7 @@ class _LanguageTile extends StatelessWidget {
                       lang.mainTitle != lang.title)
                     Text(
                       lang.title,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(
                         color: context.textSecondary,
                         fontSize: 11.5,
                       ),
@@ -728,7 +718,7 @@ class _LanguageTile extends StatelessWidget {
               ),
               child: Text(
                 lang.isRtl ? 'RTL' : 'LTR',
-                style: GoogleFonts.plusJakartaSans(
+                style: const TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.primaryColor,

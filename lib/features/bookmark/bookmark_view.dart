@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/di/injection.dart';
 import 'package:haditv/core/widgets/article_card.dart';
@@ -71,9 +70,7 @@ class _BookmarkBodyState extends State<BookmarkBody> {
                 child: Center(
                   child: Text(
                     state.message,
-                    style: GoogleFonts.plusJakartaSans(
-                      color: AppTheme.errorColor,
-                    ),
+                    style: const TextStyle(color: AppTheme.errorColor),
                   ),
                 ),
               )
@@ -105,13 +102,13 @@ class _BookmarkBodyState extends State<BookmarkBody> {
                                 onChanged: (q) => context
                                     .read<BookmarkCubit>()
                                     .updateSearch(q),
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(
                                   fontSize: 13,
                                   color: context.textPrimary,
                                 ),
                                 decoration: InputDecoration(
                                   hintText: context.tr('search_bookmarks'),
-                                  hintStyle: GoogleFonts.plusJakartaSans(
+                                  hintStyle: TextStyle(
                                     fontSize: 12.5,
                                     color: context.textSecondary,
                                   ),
@@ -188,14 +185,16 @@ class _BookmarkBodyState extends State<BookmarkBody> {
                           const SizedBox(width: 8),
                           _buildTabChip(
                             context,
-                            label: '${context.tr('videos')} (${state.videos.length})',
+                            label:
+                                '${context.tr('videos')} (${state.videos.length})',
                             tab: BookmarkTab.videos,
                             isSelected: state.activeTab == BookmarkTab.videos,
                           ),
                           const SizedBox(width: 8),
                           _buildTabChip(
                             context,
-                            label: '${context.tr('articles')} (${state.articles.length})',
+                            label:
+                                '${context.tr('articles')} (${state.articles.length})',
                             tab: BookmarkTab.articles,
                             isSelected: state.activeTab == BookmarkTab.articles,
                           ),
@@ -233,7 +232,7 @@ class _BookmarkBodyState extends State<BookmarkBody> {
                             const SizedBox(width: 8),
                             Text(
                               context.tr('saved_videos'),
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: context.textPrimary,
@@ -292,7 +291,7 @@ class _BookmarkBodyState extends State<BookmarkBody> {
                             const SizedBox(width: 8),
                             Text(
                               context.tr('saved_articles'),
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: context.textPrimary,
@@ -383,7 +382,7 @@ class _BookmarkBodyState extends State<BookmarkBody> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected

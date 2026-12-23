@@ -5,7 +5,9 @@ class ArticleDetailFixtures {
     id: 1,
     categoryId: 10,
     title: 'Test Article Detail',
-    content: '<p>This is the <b>article</b> content for testing.</p>',
+    content:
+        '<p>This is the <font face="Times New Roman">article</font> '
+        'content for testing.</p>',
     photoUrl: 'https://example.com/detail.jpg',
     readTime: '4 min',
     createdAt: '2026-01-01',

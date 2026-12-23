@@ -18,7 +18,6 @@ import 'package:haditv/features/articles/presentation/cubit/article_detail/artic
 import 'package:html_unescape/html_unescape.dart';
 import 'cubit/article_detail/article_detail_cubit.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/core/utils/extension.dart';
 import 'package:haditv/features/bookmark/presentation/cubit/bookmark_cubit.dart';
 import 'package:haditv/features/bookmark/presentation/cubit/bookmark_state.dart';
@@ -323,15 +322,13 @@ class _ArticleContentState extends State<_ArticleContent> {
         fontSize: 16.5,
         height: 1.8,
       ),
-      customStylesBuilder: (element) {
-        if (element.localName == 'a') {
-          return {
-            'color': '#1E88E5',
-            'text-decoration': 'none',
-            'font-weight': 'bold',
-          };
-        }
-        return null;
+      customStylesBuilder: (element) => {
+        'font-family': '"${AppTheme.fontFamily}"',
+        if (element.localName == 'a') ...{
+          'color': '#1E88E5',
+          'text-decoration': 'none',
+          'font-weight': 'bold',
+        },
       },
       onTapUrl: (url) async {
         LaunchUrlService.urlOpener(context, url);
@@ -422,7 +419,7 @@ class _ArticleContentState extends State<_ArticleContent> {
             const SizedBox(width: 8),
             Text(
               context.tr('read_original_source'),
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
                 color: textColor,
@@ -514,7 +511,7 @@ class _ActionButton extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 color: isActive ? AppTheme.primaryColor : context.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

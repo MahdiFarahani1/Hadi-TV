@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/features/home/presentation/navigation_shell.dart';
 import 'package:haditv/gen/assets.gen.dart';
@@ -101,10 +100,10 @@ class MainHeader extends StatelessWidget {
             centerTitle: false,
             title: Text(
               context.tr(pageName.toLowerCase().replaceAll(' ', '_')),
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
               ),
             ),
@@ -182,12 +181,12 @@ class MainHeader extends StatelessWidget {
                           const SizedBox(width: 10),
                           Text(
                             "Hadi TV",
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(
                               color: isDark
                                   ? Colors.white
                                   : const Color(0xFF0F172A),
                               fontSize: 16,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -0.4,
                             ),
                           ),

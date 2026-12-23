@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/di/injection.dart';
 import 'package:haditv/core/utils/data_formatter.dart';
@@ -78,7 +77,7 @@ class VideoDetailView extends StatelessWidget {
             body: Center(
               child: Text(
                 context.tr(state.message),
-                style: GoogleFonts.plusJakartaSans(color: context.textPrimary),
+                style: TextStyle(color: context.textPrimary),
               ),
             ),
           );
@@ -172,7 +171,7 @@ class _DetailContent extends StatelessWidget {
 
                   Text(
                         video.title,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w700,
                           color: context.textPrimary,
@@ -196,7 +195,7 @@ class _DetailContent extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         '${video.showCounter} ${context.tr('views')}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(
                           fontSize: 12,
                           color: context.textSecondary,
                           fontWeight: FontWeight.w500,
@@ -220,7 +219,7 @@ class _DetailContent extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         DateFormatter.formatUnixTimestamp(video.dateTime),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(
                           fontSize: 12,
                           color: context.textSecondary,
                           fontWeight: FontWeight.w500,
@@ -297,7 +296,7 @@ class _DetailContent extends StatelessWidget {
                         const SizedBox(width: 10),
                         Text(
                           context.tr('related_videos'),
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: context.textPrimary,
@@ -397,7 +396,7 @@ class _SpeakerCard extends StatelessWidget {
                   speakerName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: context.textPrimary,
@@ -406,7 +405,7 @@ class _SpeakerCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   context.tr('speaker'),
-                  style: GoogleFonts.plusJakartaSans(
+                  style: const TextStyle(
                     fontSize: 11,
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w600,
@@ -485,7 +484,7 @@ class _ActionButton extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 color: isActive ? AppTheme.primaryColor : context.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -535,7 +534,7 @@ class _DescriptionCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 context.tr('description'),
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                   color: context.textPrimary,
@@ -559,7 +558,7 @@ class _DescriptionCard extends StatelessWidget {
                       description,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(
                         fontSize: 13,
                         color: context.textSecondary,
                         height: 1.55,
@@ -567,7 +566,7 @@ class _DescriptionCard extends StatelessWidget {
                     ),
                     secondChild: Text(
                       description,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(
                         fontSize: 13,
                         color: context.textSecondary,
                         height: 1.55,
@@ -582,7 +581,7 @@ class _DescriptionCard extends StatelessWidget {
                         isExpanded
                             ? context.tr('show_less')
                             : context.tr('show_more'),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: const TextStyle(
                           color: AppTheme.primaryColor,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

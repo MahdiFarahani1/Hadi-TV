@@ -9,7 +9,7 @@ const Map<String, String> faTranslations = {
   'search': 'جستجو',
   'bookmarks': 'ذخیره‌ها',
   'version': 'نسخه',
-  'hadi_tv_network': 'شبکه هادی تی‌وی',
+  'hadi_tv_network': 'شبکه Hadi TV',
   'main_navigation': 'منوی اصلی',
   'my_content': 'محتوای من',
   'preferences': 'تنظیمات عمومی',
@@ -110,7 +110,7 @@ const Map<String, String> faTranslations = {
   'start_searching': 'عبارت مورد نظر خود را بنویسید…',
   'no_results_found': 'نتیجه‌ای پیدا نشد',
   'no_results_sub': 'عبارت دیگری را برای جستجو امتحان کنید.',
-  'search_hadi_tv': 'جستجو در هادی تی‌وی',
+  'search_hadi_tv': 'جستجو در Hadi TV',
   'search_hadi_tv_sub':
       'نام عبارت، ویدیو یا نویسنده مورد نظر خود را در کادر بالا وارد کنید.',
   'clear_search': 'پاک‌سازی جستجو',

@@ -6,7 +6,7 @@ class ShareHelper {
   static void shareApp(BuildContext context) {
     final String appLink = Platform.isAndroid
         ? 'https://play.google.com/store/apps/details?id=com.dijlah.haditv'
-        : 'https://apps.apple.com/us/app/%D8%A7%D9%84%D8%B1%D8%AD%D9%8A%D9%82-%D8%A7%D9%84%D9%85%D8%AE%D8%AA%D9%88%D9%85/id6449500728';
+        : 'https://apps.apple.com/us/app/hadi-tv/id1532652138';
 
     final box = context.findRenderObject() as RenderBox?;
     Share.share(

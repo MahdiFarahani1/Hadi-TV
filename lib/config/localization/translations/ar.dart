@@ -9,7 +9,7 @@ const Map<String, String> arTranslations = {
   'search': 'بحث',
   'bookmarks': 'المحفوظات',
   'version': 'الإصدار',
-  'hadi_tv_network': 'شبكة هادي تيفي',
+  'hadi_tv_network': 'شبكة Hadi TV',
   'main_navigation': 'التنقل الرئيسي',
   'my_content': 'محتوايا',
   'preferences': 'التفضيلات',
@@ -35,12 +35,13 @@ const Map<String, String> arTranslations = {
       'اقرأ المقالات الإسلامية والمحتوى التعليمي والإرشادات الروحية بين يديك.',
 
   // Home Screen
-  'live_channels': 'القنوات المباشرة',
+  'live_channels': 'البث المباشر',
   'featured_videos': 'فيديوهات مختارة',
   'featured_articles': 'مقالات مختارة',
   'trending_now': 'الرائج الآن',
   'recommended_for_you': 'موصى به لك',
   'latest_articles': 'أحدث المقالات',
+  'latest_videos': 'أحدث المقاطع',
   'see_all': 'عرض الكل',
   'no_content_found': 'لم يتم العثور على محتوى',
   'no_content_subtitle': 'لا يوجد محتوى متاح حالياً.',
@@ -53,7 +54,7 @@ const Map<String, String> arTranslations = {
   // Videos Screen & Card
   'all_videos': 'جميع الفيديوهات',
   'categories': 'التصنيفات',
-  'speakers_scholars': 'المتحدثون والعلماء',
+  'speakers_scholars': 'المتحدثون',
   'all_speakers': 'جميع المتحدثين',
   'all_categories': 'جميع التصنيفات',
   'no_videos_found': 'لم يتم العثور على فيديوهات',
@@ -109,7 +110,7 @@ const Map<String, String> arTranslations = {
   'start_searching': 'ابدأ البحث…',
   'no_results_found': 'لم يتم العثور على نتائج',
   'no_results_sub': 'جرب البحث باستخدام كلمات أخرى.',
-  'search_hadi_tv': 'البحث في هادي تيفي',
+  'search_hadi_tv': 'البحث في Hadi TV',
   'search_hadi_tv_sub': 'أدخل كلمة البحث أو عنوان الفيديو أعلاه.',
   'clear_search': 'مسح البحث',
 

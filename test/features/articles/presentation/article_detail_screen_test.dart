@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/widgets/article_card.dart';
 import 'package:haditv/core/widgets/error_widget.dart';
 import 'package:haditv/features/articles/presentation/article_detail_screen.dart';
@@ -117,8 +118,17 @@ void main() {
           findsOneWidget,
         );
 
-        // HTML Widget
-        expect(find.byType(HtmlWidget), findsOneWidget);
+        final articleText = tester.widget<RichText>(
+          find.descendant(
+            of: find.byType(HtmlWidget),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(articleText.text.style?.fontFamily, AppTheme.fontFamily);
+        articleText.text.visitChildren((span) {
+          expect(span.style?.fontFamily, anyOf(isNull, AppTheme.fontFamily));
+          return true;
+        });
 
         // Save & Share buttons
         expect(find.text('Save'), findsOneWidget);

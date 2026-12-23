@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/widgets/snackbar_common.dart';
 import 'package:haditv/features/articles/domain/entities/article.dart';
@@ -74,7 +73,7 @@ class ArticleCard extends StatelessWidget {
                         ),
                         child: Text(
                           context.tr('article_tag'),
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(
                             fontSize: 8.5,
                             fontWeight: FontWeight.w700,
                             color: isDark
@@ -137,7 +136,7 @@ class ArticleCard extends StatelessWidget {
                     article.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.cairo(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: context.textPrimary,
@@ -161,7 +160,7 @@ class ArticleCard extends StatelessWidget {
                           article.articleDate,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
                             color: context.textSecondary,

@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/utils/data_formatter.dart';
 import 'package:haditv/core/widgets/snackbar_common.dart';
@@ -63,7 +62,7 @@ class VideoCard extends StatelessWidget {
                     video.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.cairo(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: context.textPrimary,
@@ -83,10 +82,7 @@ class VideoCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   '${video.showCounter} ${context.tr('views')}',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 8,
-                    color: context.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 8, color: context.textSecondary),
                 ),
                 const SizedBox(width: 8),
                 Icon(
@@ -97,10 +93,7 @@ class VideoCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   DateFormatter.formatUnixTimestamp(video.dateTime),
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 8,
-                    color: context.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 8, color: context.textSecondary),
                 ),
               ],
             ),
@@ -162,7 +155,7 @@ class VideoCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       video.speakerName.isEmpty ? 'Hadi TV' : video.speakerName,
-                      style: GoogleFonts.cairo(
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/di/injection.dart';
 import 'package:haditv/core/widgets/error_widget.dart';
@@ -211,7 +210,7 @@ class _OfflinePlayerPlaceholder extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               channelName,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: isDark ? AppTheme.textMuted : AppTheme.textDarkMuted,
@@ -220,7 +219,7 @@ class _OfflinePlayerPlaceholder extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               context.tr('off_air_subtitle'),
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 fontSize: 12,
                 color: isDark
                     ? AppTheme.textMuted.withOpacity(0.6)
@@ -320,7 +319,7 @@ class _UrlPickerSheet extends StatelessWidget {
                             children: [
                               Text(
                                 channel.channelName,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: context.textPrimary,
@@ -328,7 +327,7 @@ class _UrlPickerSheet extends StatelessWidget {
                               ),
                               Text(
                                 context.tr('select_server_quality'),
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(
                                   fontSize: 11,
                                   color: context.textSecondary,
                                 ),
@@ -439,9 +438,9 @@ class _UrlOptionTileState extends State<_UrlOptionTile> {
               child: Center(
                 child: Text(
                   '${widget.index + 1}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: widget.isActive
                         ? Colors.black
                         : context.textSecondary,
@@ -458,7 +457,7 @@ class _UrlOptionTileState extends State<_UrlOptionTile> {
                 children: [
                   Text(
                     '${context.tr('server')} ${widget.index + 1}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: widget.isActive
@@ -547,10 +546,10 @@ class _LiveBadgeState extends State<_LiveBadge>
             const SizedBox(width: 4),
             Text(
               context.tr('on_air'),
-              style: GoogleFonts.plusJakartaSans(
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 8,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
               ),
             ),

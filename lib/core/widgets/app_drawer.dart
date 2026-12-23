@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/utils/extension.dart';
 import 'package:haditv/core/utils/share.dart';
@@ -287,9 +286,9 @@ class _DrawerHeader extends StatelessWidget {
               children: [
                 Text(
                   'Hadi TV',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: context.textPrimary,
                     letterSpacing: -0.3,
                   ),
@@ -308,7 +307,7 @@ class _DrawerHeader extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       context.tr('official_network'),
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(
                         fontSize: 11,
                         color: context.textSecondary,
                         fontWeight: FontWeight.w500,
@@ -362,9 +361,9 @@ class _SectionHeader extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             title,
-            style: GoogleFonts.plusJakartaSans(
+            style: const TextStyle(
               fontSize: 10,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: AppTheme.primaryColor,
               letterSpacing: 1.0,
             ),
@@ -445,7 +444,7 @@ class _DrawerMenuItem extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.tr(label),
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected
@@ -468,10 +467,10 @@ class _DrawerMenuItem extends StatelessWidget {
                   ),
                   child: Text(
                     badgeText!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 9,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -534,7 +533,7 @@ class _ThemeToggleTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   isDark ? context.tr('dark_mode') : context.tr('light_mode'),
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                     color: context.textPrimary,
@@ -615,7 +614,7 @@ class _DrawerFooter extends StatelessWidget {
                 LaunchUrlService.urlOpener(context, 'http://dijlah.org/'),
             child: Text(
               'Dijlah - IT',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(
                 fontSize: 10.5,
                 decoration: TextDecoration.underline,
                 color: context.accentBlue,

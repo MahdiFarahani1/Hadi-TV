@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   AppTheme._();
+
+  static const String fontFamily = 'IBM Plex Sans Arabic';
 
   // ─── Color Palette ────────────────────────────────────────────────────────
   static const Color primaryColor = Color(0xFFF4C542);
@@ -53,80 +54,76 @@ class AppTheme {
     final mutedColor = isDark ? textMuted : textDarkMuted;
 
     return TextTheme(
-      displayLarge: GoogleFonts.plusJakartaSans(
+      displayLarge: TextStyle(
         color: baseColor,
         fontSize: 34,
-        fontWeight: FontWeight.w900,
+        fontWeight: FontWeight.w700,
         letterSpacing: -1.0,
       ),
-      displayMedium: GoogleFonts.plusJakartaSans(
+      displayMedium: TextStyle(
         color: baseColor,
         fontSize: 28,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         letterSpacing: -0.8,
       ),
-      headlineLarge: GoogleFonts.plusJakartaSans(
+      headlineLarge: TextStyle(
         color: baseColor,
         fontSize: 26,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.6,
       ),
-      headlineMedium: GoogleFonts.plusJakartaSans(
+      headlineMedium: TextStyle(
         color: baseColor,
         fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.4,
       ),
-      headlineSmall: GoogleFonts.plusJakartaSans(
+      headlineSmall: TextStyle(
         color: baseColor,
         fontSize: 18,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.2,
       ),
-      titleLarge: GoogleFonts.plusJakartaSans(
+      titleLarge: TextStyle(
         color: baseColor,
         fontSize: 17,
         fontWeight: FontWeight.w600,
       ),
-      titleMedium: GoogleFonts.plusJakartaSans(
+      titleMedium: TextStyle(
         color: baseColor,
         fontSize: 15,
         fontWeight: FontWeight.w500,
       ),
-      titleSmall: GoogleFonts.plusJakartaSans(
+      titleSmall: TextStyle(
         color: baseColor,
         fontSize: 13,
         fontWeight: FontWeight.w500,
       ),
-      bodyLarge: GoogleFonts.cairo(
+      bodyLarge: TextStyle(
         color: baseColor,
         fontSize: 15,
         fontWeight: FontWeight.normal,
         height: 1.6,
       ),
-      bodyMedium: GoogleFonts.cairo(
+      bodyMedium: TextStyle(
         color: mutedColor,
         fontSize: 13,
         fontWeight: FontWeight.normal,
         height: 1.5,
       ),
-      bodySmall: GoogleFonts.cairo(
-        color: mutedColor,
-        fontSize: 11,
-        height: 1.4,
-      ),
-      labelLarge: GoogleFonts.plusJakartaSans(
+      bodySmall: TextStyle(color: mutedColor, fontSize: 11, height: 1.4),
+      labelLarge: TextStyle(
         color: baseColor,
         fontSize: 13,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.3,
       ),
-      labelMedium: GoogleFonts.plusJakartaSans(
+      labelMedium: TextStyle(
         color: mutedColor,
         fontSize: 11,
         fontWeight: FontWeight.w500,
       ),
-      labelSmall: GoogleFonts.plusJakartaSans(
+      labelSmall: TextStyle(
         color: mutedColor,
         fontSize: 10,
         fontWeight: FontWeight.w500,
@@ -140,6 +137,7 @@ class AppTheme {
     final textTheme = _buildTextTheme(true);
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       brightness: Brightness.dark,
       primaryColor: primaryColor,
       scaffoldBackgroundColor: darkBg,
@@ -164,7 +162,8 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: textWhite,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -193,13 +192,15 @@ class AppTheme {
         indicatorColor: primaryColor.withOpacity(0.15),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return GoogleFonts.plusJakartaSans(
+            return const TextStyle(
+              fontFamily: fontFamily,
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: primaryColor,
             );
           }
-          return GoogleFonts.plusJakartaSans(
+          return const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 11,
             fontWeight: FontWeight.w400,
             color: textMuted,
@@ -212,11 +213,13 @@ class AppTheme {
         indicator: const UnderlineTabIndicator(
           borderSide: BorderSide(color: primaryColor, width: 2.5),
         ),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelStyle: GoogleFonts.plusJakartaSans(
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 13,
           fontWeight: FontWeight.w400,
         ),
@@ -228,12 +231,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(24),
           side: const BorderSide(color: darkBorder, width: 1),
         ),
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: textWhite,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
-        contentTextStyle: GoogleFonts.cairo(
+        contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: textMuted,
           fontSize: 14,
           height: 1.5,
@@ -242,7 +247,11 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: darkCard,
-        hintStyle: GoogleFonts.plusJakartaSans(color: textMuted, fontSize: 14),
+        hintStyle: const TextStyle(
+          fontFamily: fontFamily,
+          color: textMuted,
+          fontSize: 14,
+        ),
         prefixIconColor: textMuted,
         suffixIconColor: textMuted,
         contentPadding: const EdgeInsets.symmetric(
@@ -270,7 +279,8 @@ class AppTheme {
         backgroundColor: darkCard,
         selectedColor: primaryColor.withOpacity(0.2),
         side: const BorderSide(color: darkBorder, width: 1),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
@@ -302,7 +312,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -311,7 +322,8 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primaryColor,
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -325,6 +337,7 @@ class AppTheme {
     final textTheme = _buildTextTheme(false);
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       brightness: Brightness.light,
       primaryColor: primaryColor,
       scaffoldBackgroundColor: lightBg,
@@ -349,7 +362,8 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         systemOverlayStyle: SystemUiOverlayStyle.dark,
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: textDark,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -379,11 +393,13 @@ class AppTheme {
         indicator: const UnderlineTabIndicator(
           borderSide: BorderSide(color: primaryColor, width: 2.5),
         ),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelStyle: GoogleFonts.plusJakartaSans(
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 13,
           fontWeight: FontWeight.w400,
         ),
@@ -392,12 +408,14 @@ class AppTheme {
         backgroundColor: lightCard,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: textDark,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
-        contentTextStyle: GoogleFonts.cairo(
+        contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: textDarkMuted,
           fontSize: 14,
           height: 1.5,
@@ -406,7 +424,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: lightSurface,
-        hintStyle: GoogleFonts.plusJakartaSans(
+        hintStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: textDarkMuted,
           fontSize: 14,
         ),
@@ -431,7 +450,8 @@ class AppTheme {
         backgroundColor: lightSurface,
         selectedColor: primaryColor.withOpacity(0.15),
         side: const BorderSide(color: lightBorder, width: 1),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
@@ -463,7 +483,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -472,7 +493,8 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primaryColor,
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),

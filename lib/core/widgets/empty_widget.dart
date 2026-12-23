@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/utils/extension.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
@@ -155,7 +154,7 @@ class AppEmptyWidget extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(
+              style: TextStyle(
                 fontSize: 16.5,
                 fontWeight: FontWeight.w700,
                 color: context.textPrimary,
@@ -169,7 +168,7 @@ class AppEmptyWidget extends StatelessWidget {
               Text(
                 subtitle!,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   color: context.textSecondary,
@@ -208,7 +207,7 @@ class AppEmptyWidget extends StatelessWidget {
                       ),
                       child: Text(
                         actionLabel!,
-                        style: GoogleFonts.cairo(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: primaryAccent == AppTheme.primaryColor

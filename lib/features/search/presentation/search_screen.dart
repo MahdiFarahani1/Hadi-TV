@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/di/injection.dart';
 import 'package:haditv/core/widgets/article_card.dart';
@@ -82,9 +81,7 @@ class _SearchViewState extends State<SearchView> {
                   return Center(
                     child: Text(
                       state.message,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: context.textPrimary,
-                      ),
+                      style: TextStyle(color: context.textPrimary),
                     ),
                   );
                 } else if (state is SearchInitial) {
@@ -159,13 +156,10 @@ class _SearchViewState extends State<SearchView> {
                 focusNode: _focusNode,
                 textInputAction: TextInputAction.search,
                 onSubmitted: _onSearch,
-                style: GoogleFonts.plusJakartaSans(
-                  color: context.textPrimary,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: context.textPrimary, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: context.tr('search_placeholder'),
-                  hintStyle: GoogleFonts.plusJakartaSans(
+                  hintStyle: TextStyle(
                     color: context.textSecondary,
                     fontSize: 13,
                   ),
@@ -223,7 +217,7 @@ class _SearchViewState extends State<SearchView> {
             children: [
               Text(
                 context.tr('recent_searches'),
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: context.textPrimary,
@@ -233,7 +227,7 @@ class _SearchViewState extends State<SearchView> {
                 onTap: () => context.read<SearchCubit>().clearRecents(),
                 child: Text(
                   context.tr('clear_all'),
-                  style: GoogleFonts.plusJakartaSans(
+                  style: const TextStyle(
                     color: AppTheme.errorColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -274,7 +268,7 @@ class _SearchViewState extends State<SearchView> {
                           const SizedBox(width: 6),
                           Text(
                             query,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(
                               color: context.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -316,7 +310,11 @@ class _SearchViewState extends State<SearchView> {
           const SizedBox(height: 12),
 
           if (state.videos.isNotEmpty) ...[
-            _buildResultsHeader(context, context.tr('videos'), state.videos.length),
+            _buildResultsHeader(
+              context,
+              context.tr('videos'),
+              state.videos.length,
+            ),
             const SizedBox(height: 12),
             SizedBox(
               height: 195,
@@ -339,7 +337,11 @@ class _SearchViewState extends State<SearchView> {
           ],
 
           if (state.articles.isNotEmpty) ...[
-            _buildResultsHeader(context, context.tr('articles'), state.articles.length),
+            _buildResultsHeader(
+              context,
+              context.tr('articles'),
+              state.articles.length,
+            ),
             const SizedBox(height: 12),
             ListView.builder(
               shrinkWrap: true,
@@ -370,7 +372,7 @@ class _SearchViewState extends State<SearchView> {
       children: [
         Text(
           title,
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
             color: context.textPrimary,
@@ -385,7 +387,7 @@ class _SearchViewState extends State<SearchView> {
           ),
           child: Text(
             '$count',
-            style: GoogleFonts.plusJakartaSans(
+            style: const TextStyle(
               color: AppTheme.primaryColor,
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -409,7 +411,7 @@ class _SearchViewState extends State<SearchView> {
           const SizedBox(height: 16),
           Text(
             context.tr('no_results_found'),
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(
               color: context.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -418,10 +420,7 @@ class _SearchViewState extends State<SearchView> {
           const SizedBox(height: 6),
           Text(
             context.tr('no_results_sub'),
-            style: GoogleFonts.plusJakartaSans(
-              color: context.textSecondary,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: context.textSecondary, fontSize: 13),
           ),
         ],
       ).animate().fadeIn(duration: 300.ms).scale(begin: const Offset(0.9, 0.9)),

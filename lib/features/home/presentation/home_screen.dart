@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:haditv/config/theme/app_theme.dart';
 import 'package:haditv/core/di/injection.dart';
 import 'package:haditv/core/widgets/error_widget.dart';
@@ -205,10 +204,10 @@ class HomeView extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       'LIVE',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 9,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
                       ),
                     ),
@@ -218,7 +217,7 @@ class HomeView extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 context.tr('live_channels'),
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: context.textPrimary,
@@ -280,7 +279,7 @@ class HomeView extends StatelessWidget {
                   context.gap(6),
                   Text(
                     title,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: context.textPrimary,
@@ -297,7 +296,7 @@ class HomeView extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.12),
+                    color: AppTheme.accentBlueGlow.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -305,8 +304,8 @@ class HomeView extends StatelessWidget {
                     children: [
                       Text(
                         context.tr('see_all'),
-                        style: GoogleFonts.plusJakartaSans(
-                          color: AppTheme.primaryColor,
+                        style: const TextStyle(
+                          color: AppTheme.accentBlueGlow,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -314,7 +313,7 @@ class HomeView extends StatelessWidget {
                       const SizedBox(width: 2),
                       const Icon(
                         Icons.chevron_right_rounded,
-                        color: AppTheme.primaryColor,
+                        color: AppTheme.accentBlueGlow,
                         size: 14,
                       ),
                     ],
@@ -433,7 +432,7 @@ class _LiveChannelChip extends StatelessWidget {
                             style: const TextStyle(
                               color: AppTheme.textDark,
                               fontSize: 9,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
